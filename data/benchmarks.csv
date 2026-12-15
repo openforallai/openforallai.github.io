@@ -291,3 +291,24 @@ Claude Fable 5.2,Anthropic,United States,closed,DeepSWE,74.3,self-reported,max e
 Beam 1.0,Reflection,United States,open,DeepSWE,43.3,self-reported,,2026-11-27,https://huggingface.co/reflection/Beam-1.0-501B-A23B,"DeepSWE v1.1, BF16 weights (FP8 43.0, NVFP4 42.7); harness not stated"
 Muse Spark Open,Meta AI,United States,open,Terminal-Bench 2.1,76.4,"Artificial Analysis, as reported in Meta's model card","xhigh, Terminus 2 harness",2026-11-27,https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B,"Model card row ""Terminal-Bench 2.1, Terminus 2 agent""; Meta's evaluation methodology says Muse Spark Open's result is from Artificial Analysis (Terminus 2, E2B sandbox)"
 Muse Spark Open,Meta AI,United States,open,DeepSWE,60.0,"Artificial Analysis, as reported in Meta's model card","xhigh, Muse Code harness",2026-11-27,https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B,"DeepSWE v1.1 (""DeepSWE 1.1 Preferred harness: 60""); Meta's evaluation methodology says the result is from Artificial Analysis with the Muse Code harness"
+GPT-6.3 Astra,OpenAI,United States,closed,Epoch Capabilities Index,174.9,Epoch AI,,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Epoch gives 174.91
+GPT-6.3 Astra,OpenAI,United States,closed,GPQA Diamond,96.5,Epoch AI,max,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+GPT-6.3 Astra,OpenAI,United States,closed,OTIS Mock AIME 2024-2025,100.0,Epoch AI,max,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+GPT-6.3 Astra,OpenAI,United States,closed,APEX-Agents,79.9,"Mercor APEX-Agents leaderboard, collected by Epoch AI",,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+Gemini 4 Neon,Google DeepMind,United States,closed,Epoch Capabilities Index,170.4,Epoch AI,,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Epoch gives 170.44
+Gemini 4 Neon,Google DeepMind,United States,closed,GPQA Diamond,96.3,Epoch AI,xhigh,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+Gemini 4 Neon,Google DeepMind,United States,closed,OTIS Mock AIME 2024-2025,100.0,Epoch AI,xhigh,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+Gemini 4 Neon,Google DeepMind,United States,closed,FrontierSWE,62.4,"FrontierSWE leaderboard, collected by Epoch AI",proximus harness,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Mean of 5 runs (Mean@5)
+Gemini 4 Neon,Google DeepMind,United States,closed,APEX-Agents,82.9,"Mercor APEX-Agents leaderboard, collected by Epoch AI",xhigh,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Leaderboard also lists high effort at 82.7
+Gemini 4 Neon,Google DeepMind,United States,closed,Vending-Bench 2,16843,"Andon Labs Vending-Bench 2, collected by Epoch AI",,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Score is the simulated business balance in US dollars at the end of the run (Epoch gives 16843.41)
+Qwen4-Max,Alibaba,China,closed,Epoch Capabilities Index,159.7,Epoch AI,,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Epoch gives 159.73
+Qwen4-Max,Alibaba,China,closed,GPQA Diamond,94.0,Epoch AI,xhigh,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+Qwen4-Max,Alibaba,China,closed,OTIS Mock AIME 2024-2025,100.0,Epoch AI,xhigh,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+Qwen4-Max,Alibaba,China,closed,APEX-Agents,67.4,"Mercor APEX-Agents leaderboard, collected by Epoch AI",,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+Amazon Ergo,Amazon,United States,open,Epoch Capabilities Index,157.7,Epoch AI,,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Epoch gives 157.72
+Amazon Ergo,Amazon,United States,open,GPQA Diamond,91.5,Epoch AI,,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Effort not stated (Epoch model version: Ergo)
+Amazon Ergo,Amazon,United States,open,OTIS Mock AIME 2024-2025,97.2,Epoch AI,,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Effort not stated (Epoch model version: Ergo)
+Inkling 2 Small,Thinking Machines,United States,open,Epoch Capabilities Index,158.8,Epoch AI,,2026-12-16,https://epoch.ai/data/benchmark_data.zip,Epoch gives 158.84
+Inkling 2 Small,Thinking Machines,United States,open,FrontierSWE,25.1,"FrontierSWE leaderboard, collected by Epoch AI","xhigh, proximus harness",2026-12-16,https://epoch.ai/data/benchmark_data.zip,Mean of 5 runs (Mean@5)
+Inkling 2 Small,Thinking Machines,United States,open,APEX-Agents,46.8,"Mercor APEX-Agents leaderboard, collected by Epoch AI",,2026-12-16,https://epoch.ai/data/benchmark_data.zip,
+Inkling 2 Small,Thinking Machines,United States,open,DeepSWE,72.1,self-reported,mini-swe-agent v2.4.6,2026-12-16,https://huggingface.co/thinkingmachines/Inkling-2-Small,"Model card table row ""DeepSWE v1.1, mini-swe-agent v2.4.6"""
