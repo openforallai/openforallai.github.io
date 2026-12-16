@@ -5,24 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Who pays · openforallai</title>
   <meta name="description" content="Who funds open AI models, by funding source and country.">
+  <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="site-nav" aria-label="Pages">
+    <a href="./">Home</a>
+    <a href="benchmarks.html">Benchmarks</a>
+    <a href="funding.html" aria-current="page">Who pays</a>
+    <a href="compute.html">Compute</a>
+    <a href="korea.html">Korea</a>
+    <a href="data.html">All data</a>
+  </nav>
   <header class="page-head">
-    <nav class="site-nav" aria-label="Pages">
-      <a href="./">Home</a>
-      <a href="benchmarks.html">Benchmarks</a>
-      <a href="funding.html" aria-current="page">Who pays</a>
-      <a href="compute.html">Compute</a>
-      <a href="korea.html">Korea</a>
-      <a href="data.html">All data</a>
-    </nav>
     <h1>Who pays</h1>
     <p class="lede">Who funds open models, and the money going into open-source AI.</p>
     <p class="meta" id="meta">Loading data…</p>
   </header>
 
-  <main data-tables="open_models,funding_events">
+  <main id="main" data-tables="open_models,funding_events">
     <section class="chart-card" aria-labelledby="c1-title">
       <h2 id="c1-title">Who pays for open models</h2>
       <p class="sub">Open-weights models by funding source, split by the country of the organization that made them.</p>

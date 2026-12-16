@@ -5,24 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>All data · openforallai</title>
   <meta name="description" content="Every openforallai table as a CSV, free to use with credit.">
+  <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="site-nav" aria-label="Pages">
+    <a href="./">Home</a>
+    <a href="benchmarks.html">Benchmarks</a>
+    <a href="funding.html">Who pays</a>
+    <a href="compute.html">Compute</a>
+    <a href="korea.html">Korea</a>
+    <a href="data.html" aria-current="page">All data</a>
+  </nav>
   <header class="page-head">
-    <nav class="site-nav" aria-label="Pages">
-      <a href="./">Home</a>
-      <a href="benchmarks.html">Benchmarks</a>
-      <a href="funding.html">Who pays</a>
-      <a href="compute.html">Compute</a>
-      <a href="korea.html">Korea</a>
-      <a href="data.html" aria-current="page">All data</a>
-    </nav>
     <h1>All data</h1>
     <p class="lede">Every table on this site, as a CSV file with its full history in the repository. Use it for anything, with credit, under <a href="data/LICENSE">CC BY 4.0</a>. How rows are added and checked: <a href="https://github.com/openforallai/openforallai.github.io/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
     <p class="meta" id="meta">Loading data…</p>
   </header>
 
-  <main data-tables="*">
+  <main id="main" data-tables="*">
 
     <section class="tables" aria-labelledby="data-title">
       <h2 id="data-title">The data</h2>
