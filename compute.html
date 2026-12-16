@@ -21,11 +21,20 @@
   </nav>
   <header class="page-head">
     <h1>Compute</h1>
-    <p class="lede">Whether renting a GPU on a decentralized network is cheaper than at a centralized provider, and what one run of an AI agent costs.</p>
+    <p class="lede">Which chip serves open models best and at what cost, whether renting a GPU on a decentralized network is cheaper than at a centralized provider, and what one run of an AI agent costs.</p>
     <p class="meta" id="meta">Loading data…</p>
   </header>
 
-  <main id="main" data-tables="decentralized_compute,token_vs_usage,agent_run_costs">
+  <main id="main" data-tables="chip_inference,decentralized_compute,token_vs_usage,agent_run_costs">
+    <section class="chart-card" aria-labelledby="c7-title">
+      <h2 id="c7-title">Which chip serves an open model best, and at what cost?</h2>
+      <p class="sub" id="c7-model"></p>
+      <p class="sub">Every chip runs the same open-weights model on the same agentic workload, from SemiAnalysis's InferenceX, which publishes each result with the public GitHub run that produced it. There is a trade-off: serving more users at once raises throughput but makes each request slower, so each chip is a curve, not one number. "Per megawatt" counts the whole data centre's power, cooling included, and suits a power-limited builder; "per chip" suits one limited by chips. Cost uses SemiAnalysis's own price per chip-hour, either what an owner pays or what renting costs; it is their estimate, not a quote.</p>
+      <p class="warn">OpenAI's Jalapeño is a preview: OpenAI submitted it, SemiAnalysis marks it "results may change as validation and publication continue", and no public run is listed for it. It has no rental market, so its owner and rental prices are the same estimate ($1.27 per chip-hour, against $3.61 owner and $8.50 rental for Vera Rubin).</p>
+      <div class="legend" id="c7-legend"></div>
+      <div class="chart" id="c7"></div>
+    </section>
+
     <section class="chart-card" aria-labelledby="c2-title">
       <h2 id="c2-title">Is decentralized compute cheaper?</h2>
       <p class="sub">GPU rental price on decentralized networks against the same GPU at a centralized provider. Left of zero is cheaper, right is more expensive. Latest price per GPU and network. Prices are what each network lists (Akash: the average of its offers; io.net: its VM price), and "free" is how many were available to rent when the price was read: a low price you can't rent is not a low price.</p>
@@ -43,7 +52,7 @@
     <section class="tables" aria-labelledby="data-title">
       <h2 id="data-title">The data</h2>
       <p class="sub">Each table is a CSV file in the repository, with its full history. Use it for anything, with credit, under <a href="data/LICENSE">CC BY 4.0</a>.</p>
-      <div id="tables" data-show="decentralized_compute,token_vs_usage,agent_run_costs"></div>
+      <div id="tables" data-show="chip_inference,decentralized_compute,token_vs_usage,agent_run_costs"></div>
     </section>
   </main>
 

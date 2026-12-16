@@ -39,6 +39,11 @@ SCHEMA = {
         "model", "org", "weights", "benchmark", "score", "usd_per_run", "statistic",
         "hours_per_run", "date", "source_url", "notes",
     ],
+    "chip_inference": [
+        "chip", "maker", "software", "model", "benchmark", "latency_p90_s",
+        "tokens_per_s_per_mw", "tokens_per_s_per_chip", "usd_per_m_tokens_owner",
+        "usd_per_m_tokens_rental", "date", "source_url", "notes",
+    ],
 }
 
 REQUIRED = {
@@ -53,12 +58,15 @@ REQUIRED = {
     "benchmarks": ["model", "org", "weights", "benchmark", "score", "measured_by", "date", "source_url"],
     "model_releases": ["model", "org", "weights", "source_url"],
     "agent_run_costs": ["model", "org", "weights", "benchmark", "usd_per_run", "statistic", "date", "source_url"],
+    "chip_inference": ["chip", "maker", "model", "benchmark", "latency_p90_s", "tokens_per_s_per_mw", "date", "source_url"],
 }
 
 NUMBERS = {
     "training_cost_usd_estimate", "usd_per_hour", "centralized_usd_per_hour", "premium_pct",
     "emissions_usd", "usage_value", "emissions_usd_per_usage_unit", "budget_krw", "amount_usd",
     "available", "total", "score", "usd_per_run", "hours_per_run",
+    "latency_p90_s", "tokens_per_s_per_mw", "tokens_per_s_per_chip",
+    "usd_per_m_tokens_owner", "usd_per_m_tokens_rental",
 }
 DATES = {"release_date", "added_date", "date"}
 CHOICES = {
