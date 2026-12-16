@@ -15,6 +15,7 @@ const TABLES = [
   { file: "benchmarks", title: "Benchmarks" },
   { file: "model_releases", title: "Model release dates" },
   { file: "agent_run_costs", title: "Agent run costs" },
+  { file: "chip_inference", title: "Chip inference performance and cost" },
 ];
 
 // Countries get fixed colors so a country keeps its color as rows are added.
@@ -726,6 +727,142 @@ function chartRunCosts(data) {
   );
 }
 
+// ---------- chart 7: chip performance and cost ----------
+
+// SemiAnalysis InferenceX AgentX: each chip's best curve serving one open
+// model. One metric at a time, picked by chips: tokens per megawatt (what a
+// power-limited data centre cares about), tokens per chip, and cost per
+// million tokens at SemiAnalysis's owner or rental price per chip-hour.
+const CHIP_METRICS = [
+  { key: "tokens_per_s_per_mw", label: "Per megawatt", unit: "tokens/s per MW", better: "higher", log: false },
+  { key: "tokens_per_s_per_chip", label: "Per chip", unit: "tokens/s per chip", better: "higher", log: false },
+  { key: "usd_per_m_tokens_owner", label: "Cost, owner", unit: "$ per million tokens", better: "lower", log: true },
+  { key: "usd_per_m_tokens_rental", label: "Cost, rental", unit: "$ per million tokens", better: "lower", log: true },
+];
+// Fixed colors so a chip keeps its color; the rest are grey.
+const CHIP_COLORS = { "OpenAI Jalapeño": "--s2", "Vera Rubin NVL72": "--s1", "GB300 NVL72": "--s3", "TPU7x": "--s4", "MI355X": "--s5", "B300": "--s6" };
+const chipColor = (c) => CHIP_COLORS[c] || "--other";
+
+function fmtChip(v, m) {
+  if (m.key.startsWith("usd")) return v >= 0.1 ? `$${v.toFixed(2)}` : `$${v.toFixed(4).replace(/0+$/, "")}`;
+  return v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : `${Math.round(v)}`;
+}
+
+function chipPlot(rows, chips, m, width) {
+  const h = 230, pad = { t: 12, r: 12, b: 30, l: 50 };
+  const pts = rows.filter((r) => num(r[m.key]) != null && num(r[m.key]) > 0);
+  const xs = pts.map((r) => num(r.latency_p90_s)), ys = pts.map((r) => num(r[m.key]));
+  const x0 = 0, x1 = Math.max(...xs) * 1.04;
+  const f = m.log ? Math.log10 : (v) => v;
+  const y0 = m.log ? Math.floor(f(Math.min(...ys))) : 0;
+  const y1 = m.log ? Math.ceil(f(Math.max(...ys))) : Math.max(...ys) * 1.08;
+  const sx = (v) => pad.l + ((v - x0) / (x1 - x0)) * (width - pad.l - pad.r);
+  const sy = (v) => h - pad.b - ((f(v) - y0) / (y1 - y0)) * (h - pad.t - pad.b);
+  const kids = [];
+  const ticks = m.log
+    ? Array.from({ length: y1 - y0 + 1 }, (_, i) => 10 ** (y0 + i))
+    : [0, 1, 2, 3, 4].map((i) => (y1 * i) / 4);
+  for (const v of ticks) {
+    const y = m.log ? sy(v) : h - pad.b - (v / y1) * (h - pad.t - pad.b);
+    kids.push(svg("line", { x1: pad.l, x2: width - pad.r, y1: y, y2: y, style: { stroke: "var(--grid)" } }));
+    kids.push(svg("text", { x: pad.l - 6, y: y + 4, "text-anchor": "end", class: "ax" }, fmtChip(v, m)));
+  }
+  const step = x1 > 40 ? 10 : 5;
+  for (let t = 0; t <= x1; t += step) {
+    kids.push(svg("text", { x: sx(t), y: h - 12, "text-anchor": "middle", class: "ax" }, `${t}s`));
+  }
+  kids.push(svg("line", { x1: pad.l, x2: width - pad.r, y1: h - pad.b, y2: h - pad.b, style: { stroke: "var(--axis)" } }));
+  // Grey chips first, so the colored ones draw on top.
+  const order = [...chips].sort((a, b) => (chipColor(a) === "--other") - (chipColor(b) === "--other")).reverse();
+  for (const c of order) {
+    const line = pts.filter((r) => r.chip === c).sort((a, b) => num(a.latency_p90_s) - num(b.latency_p90_s));
+    if (!line.length) continue;
+    const col = `var(${chipColor(c)})`;
+    kids.push(svg("path", {
+      d: line.map((r, i) => `${i ? "L" : "M"}${sx(num(r.latency_p90_s))} ${sy(num(r[m.key]))}`).join(" "),
+      fill: "none", style: { stroke: col, strokeWidth: chipColor(c) === "--other" ? "1.5" : "2.25" },
+    }));
+    for (const r of line) {
+      kids.push(svg("circle", {
+        cx: sx(num(r.latency_p90_s)), cy: sy(num(r[m.key])), r: 3.5,
+        style: { fill: col, stroke: "var(--surface)", strokeWidth: "1" },
+        "data-tip": `${r.chip} (${r.software}): ${fmtChip(num(r[m.key]), m)} ${m.unit} at ${num(r.latency_p90_s).toFixed(1)}s P90 latency. Measured ${r.date}.`,
+      }));
+    }
+  }
+  return svg("svg", { width, height: h, viewBox: `0 0 ${width} ${h}`, role: "img", "aria-label": `${m.label}: ${m.unit} against P90 end-to-end latency` }, kids);
+}
+
+function chartChips(data) {
+  const target = document.getElementById("c7");
+  if (!target) return;
+  const rows = data.rows.filter((r) => num(r.latency_p90_s) != null);
+  if (!rows.length) {
+    target.replaceChildren(empty("No chip results yet."));
+    return;
+  }
+  const model = rows[0].model;
+  const mine = rows.filter((r) => r.model === model);
+  const chips = [...new Set(mine.map((r) => r.chip))];
+  const dates = mine.map((r) => r.date).sort();
+  const sub = document.getElementById("c7-model");
+  if (sub) sub.textContent = `${model}, AgentX (agentic coding traces), measured ${dates[0]} to ${dates[dates.length - 1]}.`;
+  let m = CHIP_METRICS[0];
+  const tabs = CHIP_METRICS.map((x, i) =>
+    el("button", { class: "tab", role: "tab", type: "button", "aria-selected": i === 0 ? "true" : "false", "data-k": x.key }, x.label)
+  );
+  const bar = el("div", { class: "tabs", role: "tablist", "aria-label": "Measure" }, tabs);
+  const best = el("div", { class: "chip-best" });
+  const head = el("p", { class: "lag-note" });
+  const plot = el("div", { class: "plot" });
+  const draw = () => {
+    // Each chip at its best point on this measure; the curve below shows the whole trade-off.
+    const pick = chips.map((c) => {
+      const own = mine.filter((r) => r.chip === c && num(r[m.key]) != null);
+      if (!own.length) return null;
+      const r = own.reduce((a, b) => ((m.better === "higher" ? num(b[m.key]) > num(a[m.key]) : num(b[m.key]) < num(a[m.key])) ? b : a));
+      return { c, r, v: num(r[m.key]) };
+    }).filter(Boolean).sort((a, b) => (m.better === "higher" ? b.v - a.v : a.v - b.v));
+    const max = Math.max(...pick.map((p) => p.v));
+    head.textContent = m.better === "higher"
+      ? `Each chip at its peak ${m.unit}. Higher is better.`
+      : `Each chip at its lowest ${m.unit}. Lower is better.`;
+    best.replaceChildren(...pick.map(({ c, r, v }) =>
+      el("div", { class: "row" },
+        el("div", { class: "row-label" }, c, el("small", {}, `at ${num(r.latency_p90_s).toFixed(1)}s`)),
+        el("div", { class: "track" },
+          el("div", {
+            class: "bar",
+            style: { width: `calc((100% - 5rem) * ${v / max})`, background: cssVar(chipColor(c)) },
+            "data-tip": `${c} (${r.software}): ${fmtChip(v, m)} ${m.unit} at ${num(r.latency_p90_s).toFixed(1)}s P90 latency. ${r.notes}`,
+          }),
+          el("span", { class: "bar-value" }, fmtChip(v, m))
+        )
+      )
+    ));
+    plot.replaceChildren(
+      el("p", { class: "lag-note" }, `The whole curve: ${m.unit} against P90 end-to-end latency (seconds until a request finishes; left is faster)${m.log ? ", on a log scale" : ""}.`),
+      chipPlot(mine, chips, m, Math.max(280, target.clientWidth))
+    );
+    for (const t of tabs) t.setAttribute("aria-selected", t.dataset.k === m.key ? "true" : "false");
+  };
+  bar.addEventListener("click", (e) => {
+    const t = e.target.closest(".tab");
+    if (!t) return;
+    m = CHIP_METRICS.find((x) => x.key === t.dataset.k);
+    draw();
+  });
+  legend(document.getElementById("c7-legend"), chips.map((c) => ({ name: c, color: chipColor(c) })));
+  target.replaceChildren(bar, head, best, plot);
+  draw();
+  let last = target.clientWidth;
+  window.addEventListener("resize", () => {
+    if (Math.abs(target.clientWidth - last) < 8) return;
+    last = target.clientWidth;
+    draw();
+  });
+}
+
 // Benchmarks table: grouped by benchmark in the chart's order, best score first.
 function sortBenchmarks(rows) {
   const order = (b) => {
@@ -900,6 +1037,7 @@ toTop();
   if (data.decentralized_compute) chartCompute(data.decentralized_compute);
   if (data.korean_sovereign_ai) chartKorea(data.korean_sovereign_ai);
   if (data.agent_run_costs) chartRunCosts(data.agent_run_costs);
+  if (data.chip_inference) chartChips(data.chip_inference);
   if (data.benchmarks) headline(data.benchmarks, data.model_releases || none);
   if (data.benchmarks) {
     chartGap(data.benchmarks, data.model_releases || none);

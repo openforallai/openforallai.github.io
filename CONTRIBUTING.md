@@ -48,6 +48,11 @@ Which models: the best open and the best closed model of each organization by th
 
 Only costs the benchmark's authors publish, with the same harness for every model. Don't compute a cost from token counts and price lists: the result depends on prices and caching the source doesn't state.
 
+**`chip_inference.csv`**: one measured point of one chip serving one model, from SemiAnalysis InferenceX's AgentX benchmark (agentic coding traces). Added 2026-12-16 (his ask: "chip performance and cost like the chart").
+`chip` and `maker` as InferenceX names them · `software`: the serving engine · `model`, spelled as in `benchmarks.csv` · `benchmark` · `latency_p90_s`: P90 end-to-end latency in seconds (x axis) · `tokens_per_s_per_mw`: tokens per second per megawatt of all-in utility power · `tokens_per_s_per_chip` · `usd_per_m_tokens_owner` and `usd_per_m_tokens_rental`: cost per million total tokens at SemiAnalysis's owner (TCO) and rental price per chip-hour · `date`: when the point was measured · `source_url`: the API query · `notes`: InferenceX point id, precision, concurrency, the public GitHub run (or that none is listed), and the per-chip-hour prices used.
+
+Rows come only from `python3 scripts/fetch_inferencex.py`, which copies SemiAnalysis's numbers as published and computes nothing. Each run replaces a model's rows with the current best curve per chip; old values stay in git history. Costs are SemiAnalysis's estimates, not quotes: say so wherever they are shown.
+
 ## Before you open a pull request
 
 Run `python3 scripts/check_data.py`. It checks headers, required fields, number and date formats, source links, and that every model in `model_releases.csv` is in `benchmarks.csv`. It also runs on every pull request.
