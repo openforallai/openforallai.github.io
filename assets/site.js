@@ -980,8 +980,8 @@ function headline(bench, releases) {
     stat(`${gap.toFixed(1)} pts`, "Best open model trails best closed model", `Epoch Capabilities Index: ${c.model} ${num(c.score).toFixed(1)}, ${o.model} ${num(o.score).toFixed(1)}`),
   ];
   if (s && s.first && s.lag > 0) {
-    kids.push(stat(`${s.atLeast ? "≥ " : ""}${s.lag.toFixed(1)} months`, "Open models' time behind",
-      `${s.first.r.model} reached ${o.model === s.best.r.model ? "the best open score" : `${s.best.r.model}'s score`} first`));
+    kids.push(stat(`${s.atLeast ? "≥ " : ""}${s.lag.toFixed(1)} months`, "Open models are where closed models were this long ago",
+      `${s.first.r.model} scored ${num(s.first.r.score).toFixed(1)} on ${dayName(s.first.x)}; ${s.best.r.model} reached ${num(s.best.r.score).toFixed(1)} on ${dayName(s.best.x)}`));
   }
   kids.push(stat(o.model, "Best open model", `${o.org}${o.country ? `, ${o.country}` : ""}`));
   box.replaceChildren(...kids);
