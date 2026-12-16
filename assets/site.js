@@ -153,8 +153,20 @@ document.addEventListener("pointermove", (e) => {
   if (t && e.pointerType === "mouse") showTip(t, e.clientX, e.clientY);
   else if (e.pointerType === "mouse") tip.hidden = true;
 });
+// Chart dots are small; on a touch screen a tap within 24px picks the nearest one.
+function nearestDot(e) {
+  const plot = e.target.closest(".plot svg");
+  if (!plot) return null;
+  let best = null, bestD = 24;
+  for (const c of plot.querySelectorAll("circle[data-tip]")) {
+    const r = c.getBoundingClientRect();
+    const d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY);
+    if (d < bestD) { best = c; bestD = d; }
+  }
+  return best;
+}
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tip]");
+  const t = e.target.closest("[data-tip]") || nearestDot(e);
   if (t) showTip(t, e.clientX, e.clientY);
   else tip.hidden = true;
 });
@@ -588,10 +600,11 @@ function chartLag(bench, releases) {
   // Summary: months behind per benchmark.
   const behind = items.filter((it) => it.s.first && it.s.lag > 0);
   const max = Math.max(1, ...behind.map((it) => it.s.lag));
+  let picked = 0;
   summary.replaceChildren(
-    ...items.map(({ label, s }) => {
+    ...items.map(({ label, s }, i) => {
       const on = s.first && s.lag > 0;
-      return el("div", { class: "row" },
+      return el("div", { class: "row pick", role: "button", tabindex: "0", "aria-pressed": i === 0 ? "true" : "false", "data-i": i, "aria-label": `Show the ${label} chart` },
         el("div", { class: "row-label" }, label),
         el("div", { class: "track" },
           on ? el("div", {
@@ -609,10 +622,36 @@ function chartLag(bench, releases) {
     { name: "Closed, best so far", color: "--s1" },
     { name: "Open, best so far", color: "--s2" },
   ]);
+  // One benchmark's plot at a time: nine stacked plots are eight screens on a phone.
+  const chips = items.map(({ label }, i) =>
+    el("button", { class: "tab", role: "tab", type: "button", "aria-selected": i === 0 ? "true" : "false", "data-i": i }, label.replace(/ \(.*\)$/, ""))
+  );
+  const chipBar = el("div", { class: "tabs lag-pick", role: "tablist", "aria-label": "Benchmark to plot" }, chips);
+  target.before(chipBar);
+  const pick = (i, scroll) => {
+    picked = i;
+    for (const c of chips) c.setAttribute("aria-selected", c.dataset.i == i ? "true" : "false");
+    for (const r of summary.querySelectorAll(".row.pick")) r.setAttribute("aria-pressed", r.dataset.i == i ? "true" : "false");
+    chips[i].scrollIntoView({ block: "nearest", inline: "center" });
+    draw();
+    if (scroll) chipBar.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  chipBar.addEventListener("click", (e) => {
+    const c = e.target.closest(".tab");
+    if (c) pick(Number(c.dataset.i), false);
+  });
+  const fromRow = (e) => {
+    const r = e.target.closest(".row.pick");
+    if (r && !e.target.closest("[data-tip]")) pick(Number(r.dataset.i), true);
+  };
+  summary.addEventListener("click", fromRow);
+  summary.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fromRow(e); }
+  });
   const draw = () => {
     const width = Math.max(280, target.clientWidth);
     target.replaceChildren(
-      ...items.map(({ label, unit, s }) =>
+      ...[items[picked]].map(({ label, unit, s }) =>
         el("div", { class: "bench" },
           el("div", { class: "bench-head" }, el("strong", {}, label), el("span", {}, lagText(s))),
           s.best.y < s.top.y
@@ -711,21 +750,35 @@ function cell(c, v) {
     const shown = /^\d{5,}$/.test(v) ? Number(v).toLocaleString("en-US") : v;
     return el("td", { class: "num" }, shown);
   }
-  return el("td", {}, v);
+  return el("td", v && v.length > 48 ? { class: "long" } : {}, v);
 }
 
+// Long tables show their first rows, then a button for the rest.
+const FIRST_ROWS = 10;
 function grid(cols, rows) {
-  return el("table", {},
+  const body = (list) => list.map((r) => el("tr", {}, cols.map((c) => cell(c, r[c]))));
+  const tbody = el("tbody", {}, body(rows.slice(0, FIRST_ROWS)));
+  const t = el("table", {},
     el("thead", {}, el("tr", {}, cols.map((c) => el("th", { scope: "col" }, c.replace(/_/g, " "))))),
-    el("tbody", {}, rows.map((r) => el("tr", {}, cols.map((c) => cell(c, r[c])))))
+    tbody
   );
+  if (rows.length <= FIRST_ROWS + 2) {
+    tbody.replaceChildren(...body(rows));
+    return t;
+  }
+  const btn = el("button", { class: "show-all", type: "button" }, `Show all ${rows.length} rows`);
+  btn.addEventListener("click", () => {
+    tbody.replaceChildren(...body(rows));
+    btn.remove();
+  });
+  return [t, btn];
 }
 
 // Benchmarks: one tab per benchmark, in the chart's order, best score first.
 function benchmarkTabs(data) {
   const names = [...new Set(sortBenchmarks(data.rows).map((r) => r.benchmark))];
   const label = (b) => (BENCH_ORDER.find(([n]) => n === b) || [b, b])[1];
-  const cols = ["score", "model", "weights", "org", "country", "measured_by", "setting", "date", "source_url", "notes"]
+  const cols = ["model", "score", "weights", "org", "country", "measured_by", "setting", "date", "source_url", "notes"]
     .filter((c) => data.columns.includes(c));
   const panel = el("div", { class: "table-wrap", role: "tabpanel" });
   const tabs = names.map((b, i) =>
@@ -734,7 +787,7 @@ function benchmarkTabs(data) {
   const show = (b) => {
     for (const t of tabs) t.setAttribute("aria-selected", t.dataset.b === b ? "true" : "false");
     const rows = data.rows.filter((r) => r.benchmark === b).sort((x, y) => num(y.score) - num(x.score));
-    panel.replaceChildren(grid(cols, rows));
+    panel.replaceChildren(...[grid(cols, rows)].flat());
     panel.setAttribute("aria-label", label(b));
   };
   const bar = el("div", { class: "tabs", role: "tablist", "aria-label": "Benchmark" }, tabs);
@@ -752,12 +805,69 @@ function table(spec, data) {
     el("a", { href: `data/${spec.file}.csv`, download: "" }, "Download CSV")
   );
   if (!data.rows.length) {
-    return el("div", { class: "table-block" }, head, el("div", { class: "table-wrap" }, empty("No rows yet.")));
+    return el("div", { class: "table-block", id: `t-${spec.file}` }, head, el("div", { class: "table-wrap" }, empty("No rows yet.")));
   }
   if (spec.file === "benchmarks") {
-    return el("div", { class: "table-block" }, head, ...benchmarkTabs(data));
+    return el("div", { class: "table-block", id: `t-${spec.file}` }, head, ...benchmarkTabs(data));
   }
-  return el("div", { class: "table-block" }, head, el("div", { class: "table-wrap" }, grid(data.columns, data.rows)));
+  return el("div", { class: "table-block", id: `t-${spec.file}` }, head, el("div", { class: "table-wrap" }, grid(data.columns, data.rows)));
+}
+
+// ---------- home: the short answer ----------
+
+// Three numbers from the benchmarks page, worked out the same way it does:
+// the best open and best public closed model on the Epoch Capabilities Index,
+// and how many months behind open is there.
+function headline(bench, releases) {
+  const box = document.getElementById("headline");
+  if (!box) return;
+  const B = "Epoch Capabilities Index";
+  const unreleased = notYetPublic(releases);
+  const rows = bench.rows.filter((r) => r.benchmark === B && num(r.score) != null && !unreleased.has(r.model));
+  const closed = rows.filter((r) => r.weights === "closed"), open = rows.filter((r) => r.weights === "open");
+  if (!closed.length || !open.length) return;
+  const c = pickBest(closed), o = pickBest(open);
+  const dates = new Map(releases.rows.filter((r) => r.release_date).map((r) => [r.model, r.release_date]));
+  const s = lagSeries(rows, dates);
+  const stat = (big, text, small) => el("a", { class: "stat", href: "benchmarks.html" }, el("b", {}, big), el("span", {}, text), el("small", {}, small));
+  const gap = num(c.score) - num(o.score);
+  const kids = [
+    stat(`${gap.toFixed(1)} pts`, "Best open model trails best closed model", `Epoch Capabilities Index: ${c.model} ${num(c.score).toFixed(1)}, ${o.model} ${num(o.score).toFixed(1)}`),
+  ];
+  if (s && s.first && s.lag > 0) {
+    kids.push(stat(`${s.atLeast ? "≥ " : ""}${s.lag.toFixed(1)} months`, "Open models' time behind",
+      `${s.first.r.model} reached ${o.model === s.best.r.model ? "the best open score" : `${s.best.r.model}'s score`} first`));
+  }
+  kids.push(stat(o.model, "Best open model", `${o.org}${o.country ? `, ${o.country}` : ""}`));
+  box.replaceChildren(...kids);
+  box.hidden = false;
+}
+
+// Long explanations fold to three lines on a phone.
+function foldLongText() {
+  if (!matchMedia("(max-width: 640px)").matches) return;
+  for (const p of document.querySelectorAll("main .sub")) {
+    const lines = p.scrollHeight / parseFloat(getComputedStyle(p).lineHeight);
+    if (lines <= 4.5) continue;
+    p.classList.add("clamped");
+    const b = el("button", { class: "more", type: "button", "aria-expanded": "false" }, "Read more");
+    b.addEventListener("click", () => {
+      const open = p.classList.toggle("clamped") === false;
+      b.textContent = open ? "Show less" : "Read more";
+      b.setAttribute("aria-expanded", String(open));
+    });
+    p.after(b);
+  }
+}
+
+// A back-to-top button once the page is two screens down.
+function toTop() {
+  const b = el("button", { class: "to-top", type: "button", "aria-label": "Back to top", hidden: "" }, "↑");
+  b.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  document.body.append(b);
+  const update = () => { b.hidden = window.scrollY < window.innerHeight * 2; };
+  window.addEventListener("scroll", update, { passive: true });
+  update();
 }
 
 // ---------- boot ----------
@@ -773,6 +883,9 @@ async function lastUpdated() {
   }
 }
 
+foldLongText();
+toTop();
+
 (async function main() {
   const meta = document.getElementById("meta");
   const want = (document.querySelector("main").dataset.tables || "*").split(",").map((x) => x.trim()).filter(Boolean);
@@ -787,6 +900,7 @@ async function lastUpdated() {
   if (data.decentralized_compute) chartCompute(data.decentralized_compute);
   if (data.korean_sovereign_ai) chartKorea(data.korean_sovereign_ai);
   if (data.agent_run_costs) chartRunCosts(data.agent_run_costs);
+  if (data.benchmarks) headline(data.benchmarks, data.model_releases || none);
   if (data.benchmarks) {
     chartGap(data.benchmarks, data.model_releases || none);
     chartLag(data.benchmarks, data.model_releases || none);
@@ -796,7 +910,11 @@ async function lastUpdated() {
   if (tables) {
     const show = (tables.dataset.show || "*").split(",").map((x) => x.trim());
     const list = show.includes("*") ? specs : specs.filter((t) => show.includes(t.file));
-    tables.replaceChildren(...list.map((t) => table(t, data[t.file])));
+    const jump = list.length > 3
+      ? el("nav", { class: "tabs jump", "aria-label": "Jump to table" },
+          list.map((t) => el("a", { class: "tab", href: `#t-${t.file}` }, t.title)))
+      : null;
+    tables.replaceChildren(...[jump, ...list.map((t) => table(t, data[t.file]))].filter(Boolean));
   }
 
   const total = specs.reduce((n, t) => n + data[t.file].rows.length, 0);
