@@ -318,27 +318,27 @@ function chartKorea(data) {
 
 // ---------- chart 4: how far behind are open models ----------
 
-// [benchmark in the data, label, unit, topic, run length if the benchmark states it, release month]
-// Order: the overall index, then every benchmark newest first (his ask,
-// 2026-12-16: "the most recently trusted benchmark at the top"). Release
-// months are Epoch's (benchmark_metadata.csv); Terminal-Bench 2.1 uses
-// Terminal Bench's.
+// [benchmark in the data, label, unit, topic, run length if the benchmark states it]
+// Order (his ask, 2026-12-16: "most applicable in current llm capability"):
+// the overall index, then by how well a benchmark measures what frontier
+// models are used for now and still separates them: long agentic coding and
+// real work first, then research-level reasoning, then benchmarks near their
+// ceiling (top scores of 95% and up) or on an old version last.
 // Run lengths: DeepSWE median 15-20 min per trial (deepswe.datacurve.ai/blog/deepswe);
 // FrontierSWE 20-hour budget, average 8.6 to ~17 h per trial by model (frontierswe.com/blog/v2).
 const BENCH_ORDER = [
-  ["Epoch Capabilities Index", "Epoch Capabilities Index", "points", "Overall", null, null],
-  ["CritPt v2", "CritPt v2", "%", "Research-level physics", null, "2026-10"],
-  ["FrontierSWE", "FrontierSWE", "%", "Agentic coding", "runs of up to 20 hours", "2026-09"],
-  ["FrontierMath Tiers 1-3 v2", "FrontierMath Tiers 1-3 v2", "%", "Research-level maths", null, "2026-06"],
-  ["DeepSWE", "DeepSWE", "%", "Agentic coding", "runs of under an hour", "2026-05"],
-  ["APEX-Agents", "APEX-Agents (professional tasks)", "%", "Agentic tasks", null, "2026-01"],
-  ["Vending-Bench 2", "Vending-Bench 2 (runs a business, final balance)", "$", "Agentic tasks", null, "2025-11"],
-  ["Terminal-Bench 2.1", "Terminal-Bench 2.1", "%", "Agentic coding", null, "2025-05"],
-  ["Humanity's Last Exam (no tools)", "Humanity's Last Exam (no tools)", "%", "Knowledge and reasoning", null, "2025-01"],
-  ["OTIS Mock AIME 2024-2025", "Mock AIME (Epoch)", "%", "Competition maths", null, "2024-12"],
-  ["GPQA Diamond", "GPQA Diamond", "%", "Knowledge and reasoning", null, "2023-11"],
+  ["Epoch Capabilities Index", "Epoch Capabilities Index", "points", "Overall"],
+  ["FrontierSWE", "FrontierSWE", "%", "Agentic coding", "runs of up to 20 hours"],
+  ["DeepSWE", "DeepSWE", "%", "Agentic coding", "runs of under an hour"],
+  ["APEX-Agents", "APEX-Agents (professional tasks)", "%", "Agentic work"],
+  ["CritPt v2", "CritPt v2", "%", "Research-level physics"],
+  ["Vending-Bench 2", "Vending-Bench 2 (runs a business, final balance)", "$", "Long-running agent"],
+  ["Humanity's Last Exam (no tools)", "Humanity's Last Exam (no tools)", "%", "Expert knowledge"],
+  ["FrontierMath Tiers 1-3 v2", "FrontierMath Tiers 1-3 v2", "%", "Research-level maths"],
+  ["Terminal-Bench 2.1", "Terminal-Bench 2.1", "%", "Agentic coding"],
+  ["GPQA Diamond", "GPQA Diamond", "%", "Science knowledge"],
+  ["OTIS Mock AIME 2024-2025", "Mock AIME (Epoch)", "%", "Competition maths"],
 ];
-const monthLabel = (ym) => (ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) : "");
 const GROUPS = [
   { key: "closed", name: "Best closed", color: "--s1", test: (r) => r.weights === "closed" },
   { key: "open", name: "Best open", color: "--s2", test: (r) => r.weights === "open" },
@@ -374,8 +374,8 @@ function chartGap(data, releases) {
   let previewShown = false;
   const blocks = [];
   let heading = null;
-  for (const [bench, label, unit, topic, runLength, released] of BENCH_ORDER) {
-    const group = released ? "Newest benchmarks first" : topic;
+  for (const [bench, label, unit, topic, runLength] of BENCH_ORDER) {
+    const group = topic === "Overall" ? "Overall" : "By benchmark";
     const inBench = rows.filter((r) => r.benchmark === bench);
     if (!inBench.length) continue;
     const best = GROUPS.map((g) => {
@@ -414,7 +414,7 @@ function chartGap(data, releases) {
       `${unit === "$" ? money(num(r.score)) : num(r.score).toFixed(1)}${unit === "%" ? "%" : ""}${r.measured_by === "self-reported" ? "*" : ""}`;
     blocks.push(
       el("div", { class: "bench" },
-        el("div", { class: "bench-head" }, el("strong", {}, label, el("small", {}, [released ? `${topic}, ${monthLabel(released)}` : null, runLength].filter(Boolean).join(" · "))), el("span", {}, gap)),
+        el("div", { class: "bench-head" }, el("strong", {}, label, topic === "Overall" ? null : el("small", {}, [topic, runLength].filter(Boolean).join(" · "))), el("span", {}, gap)),
         best.map(({ g, r }) =>
           el("div", { class: "row" },
             el("div", { class: "row-label" }, g.name, el("small", {}, r.model)),
