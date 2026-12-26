@@ -33,3 +33,10 @@ Ergo,Amazon,United States,1.1T (55B active),Amazon Ergo Open-Weights License,202
 Inkling-2-Small,Thinking Machines,United States,594B (17B active),Apache-2.0,2026-11-12,,corporate,https://huggingface.co/thinkingmachines/Inkling-2-Small,2026-12-16
 Qwen4-35B-A3B,Alibaba,China,35B (3B active),Apache-2.0,2026-12-03,,corporate,https://huggingface.co/Qwen/Qwen4-35B-A3B,2026-12-16
 Hy4,Tencent,China,770B (49B active),Tencent Hy License,2026-11-20,,corporate,https://huggingface.co/tencent/Hy4,2026-12-16
+DeepSeek-V4.1-Flash-1214,DeepSeek,China,,MIT,2026-12-14,,corporate,https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214,2026-12-27
+NemoChonk-Flash-422B-A24B-Preview (Mistral 5 Flash Preview),Mistral AI,France,422.1B (24.1B active),Mistral 5 Ecosystem Open-Weight License,2026-12-17,,corporate,https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview,2026-12-27
+NemoChonk-Nano-95B-A7B-Preview (Mistral 5 Nano Preview),Mistral AI,France,95.2B (6.7B active),Mistral 5 Ecosystem Open-Weight License,2026-12-17,,corporate,https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview,2026-12-27
+Muse-Glimmer-1.5-30B,Meta,United States,29.6B,Apache-2.0,2026-12-18,,corporate,https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B,2026-12-27
+INTELLECT-4,Prime Intellect,United States,284B (13B active),MIT,2026-12-19,,corporate,https://huggingface.co/PrimeIntellect/INTELLECT-4,2026-12-27
+Hy4.1-flash,Tencent,China,220B (12B active),Tencent Hy License,2026-12-24,,corporate,https://huggingface.co/tencent/Hy4.1-flash,2026-12-27
+Ling-3.3-flash,inclusionAI (Ant Group),China,560B (25B active),MIT,2026-12-24,,corporate,https://huggingface.co/inclusionAI/Ling-3.3-flash,2026-12-27
