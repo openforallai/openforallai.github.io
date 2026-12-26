@@ -330,14 +330,18 @@ const BENCH_ORDER = [
   ["Epoch Capabilities Index", "Epoch Capabilities Index", "points", "Overall"],
   ["FrontierSWE", "FrontierSWE", "%", "Agentic coding", "runs of up to 20 hours"],
   ["DeepSWE", "DeepSWE", "%", "Agentic coding", "runs of under an hour"],
+  ["Terminal-Bench 4.1", "Terminal-Bench 4.1", "%", "Agentic coding"],
   ["APEX-Agents", "APEX-Agents (professional tasks)", "%", "Agentic work"],
+  ["GDP.pdf", "GDP.pdf (professional documents)", "%", "Reasoning"],
   ["CritPt v2", "CritPt v2", "%", "Research-level physics"],
-  ["Vending-Bench 2", "Vending-Bench 2 (runs a business, final balance)", "$", "Long-running agent"],
+  ["Vending-Bench 3", "Vending-Bench 3 (runs a business, final value)", "$", "Long-running agent"],
   ["Humanity's Last Exam (no tools)", "Humanity's Last Exam (no tools)", "%", "Expert knowledge"],
   ["FrontierMath Tiers 1-3 v2", "FrontierMath Tiers 1-3 v2", "%", "Research-level maths"],
-  ["Terminal-Bench 2.1", "Terminal-Bench 2.1", "%", "Agentic coding"],
   ["GPQA Diamond", "GPQA Diamond", "%", "Science knowledge"],
   ["OTIS Mock AIME 2024-2025", "Mock AIME (Epoch)", "%", "Competition maths"],
+  // Superseded: 4.1 replaced 2.1; Andon Labs retired Vending-Bench 2 in December 2026 after models found an exploit.
+  ["Terminal-Bench 2.1", "Terminal-Bench 2.1", "%", "Agentic coding", "older version"],
+  ["Vending-Bench 2", "Vending-Bench 2 (runs a business, final balance)", "$", "Long-running agent", "retired by its authors, Dec 2026"],
 ];
 const GROUPS = [
   { key: "closed", name: "Best closed", color: "--s1", test: (r) => r.weights === "closed" },
